@@ -1,11 +1,7 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
-<!-- STUDENT CONTEXT: S2, page served by Nginx, not opened as file://.
-     TO BUILD: datasets, CSV file upload, upload follow-up and indicators.
-     CHECK: keyboard journey, empty/error states and requests to /api/datasets. -->
 <head>
   <meta charset="utf-8">
-  <!-- The viewport allows a layout suited to small screens. -->
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>CampusData</title>
   <link rel="stylesheet" href="styles.css">
@@ -13,33 +9,76 @@
 <body>
   <main>
     <h1>CampusData</h1>
-    <!-- Keep a stable message area: announce success, waiting and
-         errors without making the user look for the result elsewhere.
-         role=status suits notifications; plan role=alert for
-         an error that needs an immediate announcement. -->
-    <p id="message" role="status">Interface to build in session 2.</p>
+    <p id="message" role="status"></p>
 
-    <!-- TODO S2: "New dataset" form.
-         Each field has a label linked through for/id.
-         name is required; description and owner follow the shared contract.
-         The submit button is type=submit; other actions are type=button. -->
+    <form id="dataset-form">
+      <h2>New dataset</h2>
+      <label for="name">Name</label>
+      <input id="name" name="name" required minlength="3" maxlength="120">
+      <label for="owner">Owner</label>
+      <input id="owner" name="owner" value="Team">
+      <button type="submit">Create</button>
+    </form>
 
-    <!-- TODO S2: list of datasets (name, owner, number of measurements).
-         Show the empty state and the loading state explicitly.
-         Selecting a dataset shows its uploads and its indicators. -->
+    <h2>Datasets</h2>
     <ul id="datasets"></ul>
 
-    <!-- TODO S2: CSV file upload for the selected dataset.
-         <input type="file" accept=".csv,text/csv"> with an explicit label.
-         Show the upload status (pending, running, succeeded, failed)
-         and the accepted / rejected / duplicate counters once processed. -->
+    <section id="dataset-detail" hidden>
+      <h2 id="detail-title"></h2>
 
-    <!-- TODO S2: table of indicators per room, room and period filters.
-         Use <table> with <caption> and <th scope="col">; an empty table
-         must say that no measurement matches the filter.
-         Add the served version (GET /api/version) for the acceptance tests. -->
+      <h3>Upload a file</h3>
+      <label for="file">CSV file</label>
+      <input id="file" type="file" accept=".csv,text/csv">
+      <button id="upload" type="button">Upload</button>
+      <p id="ingestion-status"></p>
+
+      <h3>Uploads</h3>
+      <table>
+        <caption>Uploads of the dataset, newest first</caption>
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Status</th>
+            <th scope="col">Accepted</th>
+            <th scope="col">Rejected</th>
+            <th scope="col">Duplicates</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ingestions"></tbody>
+      </table>
+      <div id="report"></div>
+
+      <h3>Indicators per room</h3>
+      <form id="stats-form">
+        <label for="room">Room</label>
+        <input id="room" placeholder="all">
+        <label for="from">From</label>
+        <input id="from" type="datetime-local">
+        <label for="to">To</label>
+        <input id="to" type="datetime-local">
+        <button type="submit">Filter</button>
+      </form>
+      <table>
+        <caption>Indicators computed by PostgreSQL</caption>
+        <thead>
+          <tr>
+            <th scope="col">Room</th>
+            <th scope="col">Measurements</th>
+            <th scope="col">Avg CO₂</th>
+            <th scope="col">Min CO₂</th>
+            <th scope="col">Max CO₂</th>
+            <th scope="col">Avg temp.</th>
+            <th scope="col">Avg hum.</th>
+            <th scope="col">Last measurement</th>
+          </tr>
+        </thead>
+        <tbody id="stats"></tbody>
+      </table>
+    </section>
+
+    <p>Version: <span id="version">…</span></p>
   </main>
-  <!-- defer delays execution until the HTML document is parsed. -->
   <script src="app.js" defer></script>
 </body>
 </html>
