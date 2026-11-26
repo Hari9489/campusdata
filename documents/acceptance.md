@@ -1,26 +1,33 @@
 # Acceptance report
 
-**Team:** to fill in. **Date:** to fill in. **Run by / reviewer:** to fill in.
-**Application commit:** to fill in. **API/web digests:** to fill in if built.
-**Deployment context and configuration commit:** to fill in.
+**Team:** Harinesh Muthu Kumar (solo run). **Date:** 2026-11-26. **Run by / reviewer:** Harinesh Muthu Kumar.
+**Application commit:** `14e4e5b` (`feat: API, worker, Kafka stream, interface and tests`). **API/web digests:** not built yet (local/pre-Docker run).
+**Deployment context and configuration commit:** Local Windows laptop host with `.venv`, PostgreSQL, and browser UI at `127.0.0.1:8080`; configuration commit `14e4e5b` (pending acceptance doc commit).
 
 
 ## 1. Execution conditions
 
-State laptop or VM, useful versions, **dedicated database**, starting data and
-**preconditions**. Never write a password, full DSN, key or kubeconfig.
-**Integration tests** use a database ending with _test; describe
-the cleaning strategy and its protection before any deletion.
+- **Host & environment:** Windows laptop in VS Code / PowerShell with Python virtual environment `(.venv)` active and browser UI accessed at `http://127.0.0.1:8080`.
+- **Databases:** Dedicated PostgreSQL databases (`campus` for app/worker/UI testing and `campus_test` ending with `_test` for `pytest` integration tests). No passwords, full DSNs, secrets, or kubeconfigs are recorded here.
+- **Test DB cleaning & protection:** Integration tests run against `campus_test` with `DATABASE_URL` explicitly targeting `campus_test` before running `pytest`, keeping test isolation separate from the `campus` runtime database.
+- **Starting data & preconditions:** Pre-existing test/sample datasets in the UI (`Building A`, `Try invalid-header.csv 2949`, `Try measurements-with-errors.csv 4707`, `Sensor stream (Kafka)`, and earlier test entries), plus sample CSV files under `data/`.
+
 
 ## 2. Results per requirement
 
 | Reference ID | **Preconditions** | Action / command | Expected | Observed | Evidence | Result |
 |---|---|---|---|---|---|---|
-| Taken from the **grading scale** | Initial state | Reproducible action | Contract | Actual finding | File/link | Status |
+| Lint & unit/integration tests | `.venv` active; `DATABASE_URL` set to `campus_test` | `python -m ruff check api` and `python -m pytest -q` | Ruff passes with no issues; all pytest tests pass | `ruff` printed `All checks passed!`; `pytest` reported `21 passed, 1 warning in 2.60s` (`StarletteDeprecationWarning` in `fastapi/testclient.py`) | Terminal output in `documents/acceptance.md` / session log | passed |
+| CSV deduplication & room indicators | Dataset with 63 measurements (`Building A`) present in UI | Re-uploaded duplicate CSV and ran worker | Duplicate rows not inserted twice; room indicators shown in UI | Re-upload reported 0 accepted and 63 duplicates; room indicators (`A101`, `A102`, `B201`) displayed in UI | Browser UI screenshots & worker runs | passed |
+| Invalid header & worker retry | Dataset with failed `invalid-header.csv` upload (`144689bc-6510-4a3f-ae5e-e7b5ff4f7e72`) | Clicked `Retry` in UI and ran `python -m app.worker --once` in `api/` | Worker reprocesses upload and reports `Invalid header` cleanly | Worker logged `failed (Invalid header)` (`1 upload(s) processed`); UI showed `Status: failed - Invalid header` and `File refused: Invalid header` | Browser screenshot & PowerShell worker log (`2026-11-26 12:36:51`) | passed |
+| API outage & recovery | UI open at `http://127.0.0.1:8080` with API running | Stopped API (`Ctrl + C`), clicked `Create`, then restarted API and created `ParisRoomRent` | Error shown when API is down; `Create` stays usable; recovery succeeds | Stopping API showed `Error 502: Bad Gateway` while `Create` stayed enabled; after restarting API, creating `ParisRoomRent` showed `Dataset "ParisRoomRent" created.` | Browser screenshots (`Error 502: Bad Gateway` & `ParisRoomRent (0 measurements)`) | passed |
+| Compose persistence | Compose stack running | Not run yet | Persistent volume keeps data across recreation | Not run yet (pre-Docker stage) | `documents/acceptance.md` (pending S3/Docker run) | not run |
+| API reconciliation | Kubernetes/cluster running | Not run yet | Replacement Pod reaches ready state | Not run yet | `documents/acceptance.md` | not run |
+| Database failure | Stack running with DB | Not run yet | Liveness/readiness and recovery behave per spec | Not run yet | `documents/acceptance.md` | not run |
+| Cloud deployment | Cloud/VM environment ready | Not run yet | Consistent version, VM context, and image refs | Not run yet | `documents/acceptance.md` | not run |
+| Rollback | Newer release deployed | Not run yet | Previous API and web release restored | Not run yet | `documents/acceptance.md` | not run |
+| Restore | Backup available | Not run yet | Separate target DB restored with expected data | Not run yet | `documents/acceptance.md` | not run |
 
-Allowed results: passed, failed, **not run**, **not applicable with a reason**.
-Never replace an observation with the **expected result**. If a command
-was not run, write not run even if its syntax looks correct.
 
 ## 3. Example of how to write a case
 
@@ -33,46 +40,35 @@ was not run, write not run even if its syntax looks correct.
 - **Evidence:** request, response and the following read in the same environment.
 - **Conclusion:** to complete; an assertion on the `succeeded` status alone is not enough.
 
+
 ## 4. Deployment and recovery experiments
 
-For each experiment, keep the ids and data before/after:
+None of the container/cluster/cloud/rollback/restore experiments below have been executed yet at commit `14e4e5b` (currently completing pre-Docker verification):
 
-- Compose **persistence**: witness UUID and **volume** kept after recreation.
-- API **reconciliation**: previous/replacement Pod and observed ready states.
-- **Database failure:** liveness, readiness, business requests and recovery.
-- **Cloud:** consistent version, VM context and image references.
-- **Rollback:** old API and web release actually back.
-- **Restore:** separate target database, UUID/content found and duration measured.
+- **Compose persistence:** not run yet.
+- **API reconciliation:** not run yet.
+- **Database failure:** not run yet.
+- **Cloud:** not run yet.
+- **Rollback:** not run yet.
+- **Restore:** not run yet.
 
-State the transient errors and the limits of each experiment.
-A results table does not force you to conclude that everything worked.
 
 ## 5. Known anomalies
 
 | ID | Minimal reproduction | Expected/observed | Impact | Priority | Fix or workaround | State |
 |---|---|---|---|---|---|---|
-| To fill in | Data and steps | Precise gap | User/technical | Reason | Action | Open/closed |
+| ANO-1 | Run `python -m pytest -q` in `.venv` | Expected clean test output without framework deprecation warning; observed `1 warning` (`StarletteDeprecationWarning` from `fastapi/testclient.py` regarding `httpx` / `httpx2`) | Low / cosmetic; tests still pass (`21 passed`) | Low | Keep as-is unless dependency versions are upgraded in a later task | Open |
+| ANO-2 | Stage/commit files on Windows in `campusdata-starter-en` | Expected silent staging; Git warns that `LF` will be replaced by `CRLF` on checkout/touch | Low / cosmetic on Windows | Low | Add `.gitattributes` if cross-platform LF enforcement is desired later | Open |
 
-A fix is closed after a new check of the affected scenario.
-Link the result to its **commit** to avoid attributing old evidence
-to a newer, untested version.
 
 ## 6. Submission summary
 
-List the passed criteria, the remaining gaps, the operations not run and the limits.
-State where to find the redacted evidence and which version the jury must assess.
+- **Passed criteria (at commit `14e4e5b`):** Ruff linting (`All checks passed!`), pytest suite (`21 passed`), duplicate CSV handling, invalid header reporting and worker retry (`python -m app.worker --once`), and API outage (`Error 502: Bad Gateway`) + recovery (`ParisRoomRent` created).
+- **Remaining gaps & operations not run:** Compose persistence, API reconciliation, database failure, cloud deployment, rollback, and restore experiments have not been run yet.
+- **Limits:** Solo verification run on a single Windows workstation; external/team reviewer pass was not performed separately.
+- **Evidence location & version to assess:** Evidence is summarized in `documents/acceptance.md` and session outputs (no files placed in `proofs/` yet; any private dumps stay out of Git). Version to assess for completed pre-Docker work: commit `14e4e5b`.
+
 
 ## How to annotate evidence
 
-Give an explicit name to each kept output: session, scenario and version.
-Shared convention of the course: `proofs/sN-topic.ext`, for example
-`proofs/s3-persistance.txt`, `proofs/s4-reconciliation.txt`,
-`proofs/s6-overlay-s5.yaml` or `proofs/latence-k3d.json`. Private files
-(dump, unredacted outputs) go only into `proofs/private/`, ignored by Git.
-Add one sentence saying what the reader must observe. Example of form:
-"In the read-back response, compare the dataset id, its number of measurements and its checksum with those recorded before
-the recreation." Then complete with your values and your **actual result**.
-
-Never use a course example as an **observed result**. Redact secrets,
-but keep the statuses, fictitious dataset ids and messages useful
-to understand the scenario.
+When saving evidence files in future sessions, use the shared `proofs/sN-topic.ext` naming convention (for example `proofs/s3-persistance.txt` or `proofs/s4-reconciliation.txt`), place private/unredacted outputs only in `proofs/private/` (ignored by Git), state what the reader must check, and record actual observed values without copying course examples or leaking secrets.
