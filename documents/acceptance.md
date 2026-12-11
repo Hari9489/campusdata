@@ -1,8 +1,8 @@
-# Acceptance report
+﻿# Acceptance report
 
-**Team:** Harinesh Muthu Kumar (solo run). **Date:** 2026-11-26. **Run by / reviewer:** Harinesh Muthu Kumar.
-**Application commit:** `14e4e5b` (`feat: API, worker, Kafka stream, interface and tests`). **API/web digests:** not built yet (local/pre-Docker run).
-**Deployment context and configuration commit:** Local Windows laptop host with `.venv`, PostgreSQL, and browser UI at `127.0.0.1:8080`; configuration commit `14e4e5b` (pending acceptance doc commit).
+**Team:** Harinesh Muthu Kumar (solo run). **Date:** 2026-12-11. **Run by / reviewer:** Harinesh Muthu Kumar.
+**Application commit:** `2995f8d` (`build: images and Compose stack`). **API/web images:** `campus-api:local`, `campus-web:local` (Compose S3 run).
+**Deployment context and configuration commit:** Local Windows laptop host with `.venv`, PostgreSQL, and browser UI at `127.0.0.1:8080`; configuration commit `2995f8d` (Docker Compose stack in `compose.yaml`).
 
 
 ## 1. Execution conditions
@@ -21,9 +21,9 @@
 | CSV deduplication & room indicators | Dataset with 63 measurements (`Building A`) present in UI | Re-uploaded duplicate CSV and ran worker | Duplicate rows not inserted twice; room indicators shown in UI | Re-upload reported 0 accepted and 63 duplicates; room indicators (`A101`, `A102`, `B201`) displayed in UI | Browser UI screenshots & worker runs | passed |
 | Invalid header & worker retry | Dataset with failed `invalid-header.csv` upload (`144689bc-6510-4a3f-ae5e-e7b5ff4f7e72`) | Clicked `Retry` in UI and ran `python -m app.worker --once` in `api/` | Worker reprocesses upload and reports `Invalid header` cleanly | Worker logged `failed (Invalid header)` (`1 upload(s) processed`); UI showed `Status: failed - Invalid header` and `File refused: Invalid header` | Browser screenshot & PowerShell worker log (`2026-11-26 12:36:51`) | passed |
 | API outage & recovery | UI open at `http://127.0.0.1:8080` with API running | Stopped API (`Ctrl + C`), clicked `Create`, then restarted API and created `ParisRoomRent` | Error shown when API is down; `Create` stays usable; recovery succeeds | Stopping API showed `Error 502: Bad Gateway` while `Create` stayed enabled; after restarting API, creating `ParisRoomRent` showed `Dataset "ParisRoomRent" created.` | Browser screenshots (`Error 502: Bad Gateway` & `ParisRoomRent (0 measurements)`) | passed |
-| Compose persistence | Compose stack running | Not run yet | Persistent volume keeps data across recreation | Not run yet (pre-Docker stage) | `documents/acceptance.md` (pending S3/Docker run) | not run |
+| Compose persistence | Compose stack running (`db`, `api`, `worker`, `web`) with `pgdata` volume | Recreated containers (`docker compose down` / `up -d`) and checked data | Persistent volume keeps data across recreation | Existing datasets and measurements survived container recreation | `proofs/s3-persistence.txt` | passed |
 | API reconciliation | Kubernetes/cluster running | Not run yet | Replacement Pod reaches ready state | Not run yet | `documents/acceptance.md` | not run |
-| Database failure | Stack running with DB | Not run yet | Liveness/readiness and recovery behave per spec | Not run yet | `documents/acceptance.md` | not run |
+| Database failure | Compose stack running with pending `measurements-with-errors.csv` upload | Stopped `db`, observed health/worker logs, restarted `db` | Liveness/readiness and recovery behave per spec | Worker logged DB retry, then recovered automatically and ingested `4` valid rows (`7` errors, `1` duplicate) | `proofs/s3-panne-db.txt` | passed |
 | Cloud deployment | Cloud/VM environment ready | Not run yet | Consistent version, VM context, and image refs | Not run yet | `documents/acceptance.md` | not run |
 | Rollback | Newer release deployed | Not run yet | Previous API and web release restored | Not run yet | `documents/acceptance.md` | not run |
 | Restore | Backup available | Not run yet | Separate target DB restored with expected data | Not run yet | `documents/acceptance.md` | not run |
@@ -43,11 +43,11 @@
 
 ## 4. Deployment and recovery experiments
 
-None of the container/cluster/cloud/rollback/restore experiments below have been executed yet at commit `14e4e5b` (currently completing pre-Docker verification):
+Container persistence and database failure recovery have been verified on the Docker Compose stack (`2995f8d`); cluster, cloud, rollback, and restore experiments remain for later sessions:
 
-- **Compose persistence:** not run yet.
+- **Compose persistence:** passed — verified data survives container recreation via `pgdata` (`proofs/s3-persistence.txt`).
 - **API reconciliation:** not run yet.
-- **Database failure:** not run yet.
+- **Database failure:** passed — verified `db` stop/start recovery and automatic worker ingestion of `measurements-with-errors.csv` (`proofs/s3-panne-db.txt`).
 - **Cloud:** not run yet.
 - **Rollback:** not run yet.
 - **Restore:** not run yet.
@@ -63,12 +63,13 @@ None of the container/cluster/cloud/rollback/restore experiments below have been
 
 ## 6. Submission summary
 
-- **Passed criteria (at commit `14e4e5b`):** Ruff linting (`All checks passed!`), pytest suite (`21 passed`), duplicate CSV handling, invalid header reporting and worker retry (`python -m app.worker --once`), and API outage (`Error 502: Bad Gateway`) + recovery (`ParisRoomRent` created).
-- **Remaining gaps & operations not run:** Compose persistence, API reconciliation, database failure, cloud deployment, rollback, and restore experiments have not been run yet.
+- **Passed criteria (through commit `2995f8d`):** Ruff linting (`All checks passed!`), pytest suite (`21 passed`), duplicate CSV handling, invalid header reporting and worker retry (`python -m app.worker --once`), API outage (`Error 502: Bad Gateway`) + recovery (`ParisRoomRent` created), Compose `pgdata` persistence (`proofs/s3-persistence.txt`), and DB outage/recovery (`proofs/s3-panne-db.txt`).
+- **Remaining gaps & operations not run:** API reconciliation (k3d), cloud deployment, rollback, and restore experiments have not been run yet.
 - **Limits:** Solo verification run on a single Windows workstation; external/team reviewer pass was not performed separately.
-- **Evidence location & version to assess:** Evidence is summarized in `documents/acceptance.md` and session outputs (no files placed in `proofs/` yet; any private dumps stay out of Git). Version to assess for completed pre-Docker work: commit `14e4e5b`.
+- **Evidence location & version to assess:** Evidence is recorded in `documents/acceptance.md`, `proofs/s3-persistence.txt`, and `proofs/s3-panne-db.txt` (any private dumps stay out of Git). Version to assess for completed Session 3 Compose work: commit `2995f8d`.
 
 
 ## How to annotate evidence
 
 When saving evidence files in future sessions, use the shared `proofs/sN-topic.ext` naming convention (for example `proofs/s3-persistance.txt` or `proofs/s4-reconciliation.txt`), place private/unredacted outputs only in `proofs/private/` (ignored by Git), state what the reader must check, and record actual observed values without copying course examples or leaking secrets.
+
