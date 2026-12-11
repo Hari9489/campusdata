@@ -1,0 +1,11 @@
+﻿=== Volume Check ===
+local     campusdata-dev_devpgdata local     campusdata_pgdata
+
+=== Running Services ===
+NAME                  IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS campusdata-api-1      campus-api:local     "uvicorn app.main:apΓÇª"   api       4 minutes ago   Up 4 minutes (healthy)   8000/tcp campusdata-db-1       postgres:17-alpine   "docker-entrypoint.sΓÇª"   db        4 minutes ago   Up 4 minutes (healthy)   5432/tcp campusdata-web-1      campus-web:local     "/docker-entrypoint.ΓÇª"   web       4 minutes ago   Up 4 minutes             127.0.0.1:8080->8080/tcp campusdata-worker-1   campus-api:local     "python -m app.worker"   worker    4 minutes ago   Up 4 minutes             8000/tcp
+
+=== Datasets After Restart ===
+[{"id":"7cf8815a-303f-474f-8e1d-6b418c253b5a","name":"Building A - Oct","description":null,"owner":"Team","created_at":"2026-12-11T10:04:07.051556Z","measurement_count":9}]
+
+=== Room Stats After Restart ===
+{"dataset_id":"7cf8815a-303f-474f-8e1d-6b418c253b5a","room":null,"from":null,"to":null,"rooms":[{"room":"A101","measurements":3,"co2_avg":648.3,"co2_min":610,"co2_max":690,"temperature_avg":21.6,"humidity_avg":46.5,"last_measured_at":"2026-10-05T07:00:00Z"},{"room":"A102","measurements":3,"co2_avg":561.7,"co2_min":540,"co2_max":580,"temperature_avg":21.1,"humidity_avg":44.7,"last_measured_at":"2026-10-05T07:00:00Z"},{"room":"B201","measurements":3,"co2_avg":868.3,"co2_min":820,"co2_max":910,"temperature_avg":22.8,"humidity_avg":50.1,"last_measured_at":"2026-10-05T07:00:00Z"}]}

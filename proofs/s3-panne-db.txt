@@ -1,0 +1,10 @@
+﻿=== DB Failure & Recovery Check ===
+live while db stopped : 200
+ready while db stopped: 503
+ready after start db  : 200
+
+=== Worker Logs ===
+worker-1  | 2026-12-11 10:23:48,867 ERROR database unavailable, retrying in 5.0 s
+
+=== Services After Recovery ===
+NAME                  IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS campusdata-api-1      campus-api:local     "uvicorn app.main:apΓÇª"   api       28 minutes ago   Up 28 minutes (healthy)   8000/tcp campusdata-db-1       postgres:17-alpine   "docker-entrypoint.sΓÇª"   db        28 minutes ago   Up 14 minutes (healthy)   5432/tcp campusdata-web-1      campus-web:local     "/docker-entrypoint.ΓÇª"   web       28 minutes ago   Up 28 minutes             127.0.0.1:8080->8080/tcp campusdata-worker-1   campus-api:local     "python -m app.worker"   worker    28 minutes ago   Up 28 minutes             8000/tcp

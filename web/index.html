@@ -1,84 +1,139 @@
 ﻿<!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CampusData</title>
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CampusData · Indoor Environment Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <main>
-    <h1>CampusData</h1>
-    <p id="message" role="status"></p>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">CD</span>
+                <div>
+                    <h1>CampusData</h1>
+                    <p class="brand-subtitle">Indoor air quality &amp; CSV/stream ingestion</p>
+                </div>
+            </div>
+            <p class="version-pill">Version: <span id="version">…</span></p>
+        </div>
+    </header>
 
-    <form id="dataset-form">
-      <h2>New dataset</h2>
-      <label for="name">Name</label>
-      <input id="name" name="name" required minlength="3" maxlength="120">
-      <label for="owner">Owner</label>
-      <input id="owner" name="owner" value="Team">
-      <button type="submit">Create</button>
-    </form>
+    <main class="container">
+        <p id="message" class="banner" role="status" aria-live="polite"></p>
 
-    <h2>Datasets</h2>
-    <ul id="datasets"></ul>
+        <div class="workspace">
+            <aside class="sidebar">
+                <section class="card" aria-labelledby="new-dataset-heading">
+                    <h2 id="new-dataset-heading">New dataset</h2>
+                    <form id="dataset-form" class="stack-form">
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input id="name" name="name" placeholder="e.g. Building A - Oct" required minlength="3" maxlength="120">
+                        </div>
+                        <div class="field">
+                            <label for="owner">Owner</label>
+                            <input id="owner" name="owner" value="Team">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Create</button>
+                    </form>
+                </section>
 
-    <section id="dataset-detail" hidden>
-      <h2 id="detail-title"></h2>
+                <section class="card" aria-labelledby="datasets-heading">
+                    <div class="card-header-row">
+                        <h2 id="datasets-heading">Datasets</h2>
+                    </div>
+                    <ul id="datasets" class="dataset-list"></ul>
+                </section>
+            </aside>
 
-      <h3>Upload a file</h3>
-      <label for="file">CSV file</label>
-      <input id="file" type="file" accept=".csv,text/csv">
-      <button id="upload" type="button">Upload</button>
-      <p id="ingestion-status"></p>
+            <div class="content-pane">
+                <section id="dataset-detail" class="card detail-panel" hidden>
+                    <div class="detail-header">
+                        <div>
+                            <span class="eyebrow">Active Dataset</span>
+                            <h2 id="detail-title"></h2>
+                        </div>
+                    </div>
 
-      <h3>Uploads</h3>
-      <table>
-        <caption>Uploads of the dataset, newest first</caption>
-        <thead>
-          <tr>
-            <th scope="col">File</th>
-            <th scope="col">Status</th>
-            <th scope="col">Accepted</th>
-            <th scope="col">Rejected</th>
-            <th scope="col">Duplicates</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="ingestions"></tbody>
-      </table>
-      <div id="report"></div>
+                    <section class="subpanel" aria-labelledby="upload-heading">
+                        <h3 id="upload-heading">Upload a file</h3>
+                        <div class="upload-row">
+                            <div class="field grow">
+                                <label for="file">CSV file</label>
+                                <input id="file" type="file" accept=".csv,text/csv">
+                            </div>
+                            <button id="upload" type="button" class="btn btn-primary">Upload</button>
+                        </div>
+                        <p id="ingestion-status" class="status-note" role="status" aria-live="polite"></p>
+                    </section>
 
-      <h3>Indicators per room</h3>
-      <form id="stats-form">
-        <label for="room">Room</label>
-        <input id="room" placeholder="all">
-        <label for="from">From</label>
-        <input id="from" type="datetime-local">
-        <label for="to">To</label>
-        <input id="to" type="datetime-local">
-        <button type="submit">Filter</button>
-      </form>
-      <table>
-        <caption>Indicators computed by PostgreSQL</caption>
-        <thead>
-          <tr>
-            <th scope="col">Room</th>
-            <th scope="col">Measurements</th>
-            <th scope="col">Avg CO₂</th>
-            <th scope="col">Min CO₂</th>
-            <th scope="col">Max CO₂</th>
-            <th scope="col">Avg temp.</th>
-            <th scope="col">Avg hum.</th>
-            <th scope="col">Last measurement</th>
-          </tr>
-        </thead>
-        <tbody id="stats"></tbody>
-      </table>
-    </section>
+                    <section class="subpanel" aria-labelledby="uploads-heading">
+                        <h3 id="uploads-heading">Uploads</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <caption>Uploads of the dataset, newest first</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">File</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Accepted</th>
+                                        <th scope="col">Rejected</th>
+                                        <th scope="col">Duplicates</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ingestions"></tbody>
+                            </table>
+                        </div>
+                        <div id="report" class="report-box"></div>
+                    </section>
 
-    <p>Version: <span id="version">…</span></p>
-  </main>
-  <script src="app.js" defer></script>
+                    <section class="subpanel" aria-labelledby="stats-heading">
+                        <h3 id="stats-heading">Indicators per room</h3>
+                        <form id="stats-form" class="filter-bar">
+                            <div class="field">
+                                <label for="room">Room</label>
+                                <input id="room" placeholder="all">
+                            </div>
+                            <div class="field">
+                                <label for="from">From</label>
+                                <input id="from" type="datetime-local">
+                            </div>
+                            <div class="field">
+                                <label for="to">To</label>
+                                <input id="to" type="datetime-local">
+                            </div>
+                            <button type="submit" class="btn btn-secondary">Filter</button>
+                        </form>
+                        <div class="table-wrap">
+                            <table>
+                                <caption>Indicators computed by PostgreSQL</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Room</th>
+                                        <th scope="col">Measurements</th>
+                                        <th scope="col">Avg CO₂</th>
+                                        <th scope="col">Min CO₂</th>
+                                        <th scope="col">Max CO₂</th>
+                                        <th scope="col">Avg temp.</th>
+                                        <th scope="col">Avg hum.</th>
+                                        <th scope="col">Last measurement</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stats"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js" defer></script>
 </body>
+
 </html>
