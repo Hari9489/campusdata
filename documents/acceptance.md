@@ -2,7 +2,7 @@
 
 **Team:** Harinesh Muthu Kumar (solo run). **Date:** 2026-12-11. **Run by / reviewer:** Harinesh Muthu Kumar.
 **Application commit:** `2995f8d` (`build: images and Compose stack`). **API/web images:** `campus-api:local`, `campus-web:local` (Compose S3 run).
-**Deployment context and configuration commit:** Local Windows laptop host with `.venv`, PostgreSQL, and browser UI at `127.0.0.1:8080`; configuration commit `2995f8d` (Docker Compose stack in `compose.yaml`).
+**Deployment context:** Local Windows laptop host with `.venv`, PostgreSQL, and browser UI at `127.0.0.1:8080` (`compose.yaml`).
 
 
 ## 1. Execution conditions
@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|---|
 | Lint & unit/integration tests | `.venv` active; `DATABASE_URL` set to `campus_test` | `python -m ruff check api` and `python -m pytest -q` | Ruff passes with no issues; all pytest tests pass | `ruff` printed `All checks passed!`; `pytest` reported `21 passed, 1 warning in 2.60s` (`StarletteDeprecationWarning` in `fastapi/testclient.py`) | Terminal output in `documents/acceptance.md` / session log | passed |
 | CSV deduplication & room indicators | Dataset with 63 measurements (`Building A`) present in UI | Re-uploaded duplicate CSV and ran worker | Duplicate rows not inserted twice; room indicators shown in UI | Re-upload reported 0 accepted and 63 duplicates; room indicators (`A101`, `A102`, `B201`) displayed in UI | Browser UI screenshots & worker runs | passed |
-| Invalid header & worker retry | Dataset with failed `invalid-header.csv` upload (`144689bc-6510-4a3f-ae5e-e7b5ff4f7e72`) | Clicked `Retry` in UI and ran `python -m app.worker --once` in `api/` | Worker reprocesses upload and reports `Invalid header` cleanly | Worker logged `failed (Invalid header)` (`1 upload(s) processed`); UI showed `Status: failed - Invalid header` and `File refused: Invalid header` | Browser screenshot & PowerShell worker log (`2026-11-26 12:36:51`) | passed |
+| Invalid header & worker retry | Dataset with failed `invalid-header.csv` upload (`144689bc-6510-4a3f-ae5e-e7b5ff4f7e72`) | Clicked `Retry` in UI and ran `python -m app.worker --once` in `api/` | Worker reprocesses upload and reports `Invalid header` cleanly | Worker logged `failed (Invalid header)` (`1 upload(s) processed`); UI showed `Status: failed - Invalid header` and `File refused: Invalid header` | Browser screenshot & PowerShell worker log (Session 2 worker log) | passed |
 | API outage & recovery | UI open at `http://127.0.0.1:8080` with API running | Stopped API (`Ctrl + C`), clicked `Create`, then restarted API and created `ParisRoomRent` | Error shown when API is down; `Create` stays usable; recovery succeeds | Stopping API showed `Error 502: Bad Gateway` while `Create` stayed enabled; after restarting API, creating `ParisRoomRent` showed `Dataset "ParisRoomRent" created.` | Browser screenshots (`Error 502: Bad Gateway` & `ParisRoomRent (0 measurements)`) | passed |
 | Compose persistence | Compose stack running (`db`, `api`, `worker`, `web`) with `pgdata` volume | Recreated containers (`docker compose down` / `up -d`) and checked data | Persistent volume keeps data across recreation | Existing datasets and measurements survived container recreation | `proofs/s3-persistence.txt` | passed |
 | API reconciliation | Kubernetes/cluster running | Not run yet | Replacement Pod reaches ready state | Not run yet | `documents/acceptance.md` | not run |
@@ -72,4 +72,5 @@ Container persistence and database failure recovery have been verified on the Do
 ## How to annotate evidence
 
 When saving evidence files in future sessions, use the shared `proofs/sN-topic.ext` naming convention (for example `proofs/s3-persistance.txt` or `proofs/s4-reconciliation.txt`), place private/unredacted outputs only in `proofs/private/` (ignored by Git), state what the reader must check, and record actual observed values without copying course examples or leaking secrets.
+
 
